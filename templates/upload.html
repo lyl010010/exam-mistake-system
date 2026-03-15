@@ -1,0 +1,114 @@
+{% extends "layout.html" %}
+
+{% block content %}
+{% set selected_tag_ids = form_data.get("tag_ids", []) %}
+<section class="mx-auto max-w-3xl space-y-6">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-900">上传错题</h1>
+            <p class="mt-2 text-sm text-slate-600">上传图片并填写科目、标签、备注和来源。</p>
+        </div>
+        <a href="/" class="text-sm font-medium text-slate-700 hover:text-slate-900">返回错题列表</a>
+    </div>
+
+    <div class="rounded-3xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
+        {% if error_message %}
+        <div class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            {{ error_message }}
+        </div>
+        {% endif %}
+
+        <form action="/mistakes" method="post" enctype="multipart/form-data" class="space-y-6">
+            <div class="space-y-2">
+                <label for="images" class="text-sm font-semibold text-slate-800">上传图片</label>
+                <input
+                    id="images"
+                    name="images"
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    required
+                    class="block w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 file:mr-4 file:rounded-xl file:border-0 file:bg-slate-900 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white"
+                >
+                <p class="text-xs text-slate-500">必填，请至少选择一张图片。</p>
+            </div>
+
+            <div class="grid gap-6 sm:grid-cols-2">
+                <div class="space-y-2">
+                    <label for="subject_id" class="text-sm font-semibold text-slate-800">选择科目</label>
+                    <select
+                        id="subject_id"
+                        name="subject_id"
+                        required
+                        class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700"
+                    >
+                        <option value="">请选择科目</option>
+                        {% for subject in subjects %}
+                        <option
+                            value="{{ subject.id }}"
+                            {% if form_data.get("subject_id") == subject.id %}selected{% endif %}
+                        >
+                            {{ subject.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <p class="text-xs text-slate-500">必填，请先选择科目。</p>
+                </div>
+
+                <div class="space-y-2">
+                    <span class="text-sm font-semibold text-slate-800">选择标签</span>
+                    <div class="max-h-48 space-y-2 overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                        {% for tag in tags %}
+                        <label class="flex items-center gap-3 text-sm text-slate-700">
+                            <input
+                                type="checkbox"
+                                name="tag_ids"
+                                value="{{ tag.id }}"
+                                class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-400"
+                                {% if tag.id in selected_tag_ids %}checked{% endif %}
+                            >
+                            <span>{{ tag.name }}</span>
+                        </label>
+                        {% else %}
+                        <p class="text-sm text-slate-500">还没有标签，先去标签管理页创建一些吧。</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label for="note" class="text-sm font-semibold text-slate-800">备注</label>
+                <textarea
+                    id="note"
+                    name="note"
+                    rows="5"
+                    class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700"
+                    placeholder="记录出错原因、思路或下次复习重点"
+                >{{ form_data.get("note", "") }}</textarea>
+            </div>
+
+            <div class="space-y-2">
+                <label for="source" class="text-sm font-semibold text-slate-800">来源</label>
+                <input
+                    id="source"
+                    name="source"
+                    type="text"
+                    value="{{ form_data.get('source', '') }}"
+                    class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700"
+                    placeholder="例如：张宇 1000 题 / 真题 / 课堂笔记"
+                >
+            </div>
+
+            <div class="flex items-center justify-end gap-3">
+                <a href="/" class="rounded-2xl px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">取消</a>
+                <button
+                    type="submit"
+                    class="rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-700"
+                >
+                    保存错题
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,137 @@
+.detail-container {
+    display: grid;
+    gap: 24px;
+}
+
+.detail-image-grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.image-trigger {
+    overflow: hidden;
+    border: 0;
+    border-radius: 1rem;
+    background: #f1f5f9;
+    cursor: zoom-in;
+    padding: 0;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.image-trigger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 30px rgba(15, 23, 42, 0.12);
+}
+
+.mistake-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 80vh;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+.note-collapse {
+    border: 1px solid #e2e8f0;
+    border-radius: 1rem;
+    background: #f8fafc;
+}
+
+.note-summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    list-style: none;
+    padding: 16px 18px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.note-summary::-webkit-details-marker {
+    display: none;
+}
+
+.note-summary-icon {
+    font-size: 0.75rem;
+    color: #64748b;
+    transition: transform 0.2s ease;
+}
+
+.note-collapse[open] .note-summary-icon {
+    transform: rotate(90deg);
+}
+
+.note-content {
+    border-top: 1px solid #e2e8f0;
+    padding: 16px 18px 18px;
+    white-space: pre-wrap;
+    font-size: 0.95rem;
+    line-height: 1.9;
+    color: #475569;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.mastered {
+    background: #e6f6ea;
+    color: #2e7d32;
+}
+
+.unmastered {
+    background: #fff3e0;
+    color: #e65100;
+}
+
+.image-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.82);
+    padding: 24px;
+}
+
+.image-modal.is-open {
+    display: flex;
+}
+
+.image-modal-content {
+    max-height: calc(100vh - 80px);
+    max-width: min(1100px, 92vw);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+}
+
+.image-modal-close {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    border: 0;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    cursor: pointer;
+    font-size: 2rem;
+    line-height: 1;
+    padding: 6px 14px 10px;
+}
+
+@media (min-width: 1024px) {
+    .detail-container {
+        grid-template-columns: 7fr 3fr;
+    }
+}

@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section class="mx-auto max-w-3xl space-y-6">
+    <header class="space-y-2">
+        <a href="/" class="text-sm text-slate-500 hover:text-slate-700">返回首页</a>
+        <h1 class="text-3xl font-bold text-slate-900">科目管理</h1>
+        <p class="text-sm text-slate-600">可以在这里查看、新增和删除科目。</p>
+    </header>
+
+    <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+        <form
+            hx-post="/subjects"
+            hx-target="#subject-list"
+            hx-swap="outerHTML"
+            class="flex flex-col gap-3 sm:flex-row"
+        >
+            <input
+                type="text"
+                name="name"
+                placeholder="输入科目名称，例如：数学"
+                class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none transition focus:border-slate-500"
+                required
+            >
+            <button
+                type="submit"
+                class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700"
+            >
+                新增科目
+            </button>
+        </form>
+    </div>
+
+    {% include "partials/subject_list.html" %}
+</section>
+{% endblock %}
