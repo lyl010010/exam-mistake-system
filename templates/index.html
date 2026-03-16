@@ -1,11 +1,11 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<section class="space-y-6">
-    <div class="rounded-3xl bg-white px-8 py-10 shadow-sm ring-1 ring-slate-200 sm:px-10 sm:py-12">
+<section class="page-shell page-index space-y-6">
+    <div class="hero-panel rounded-3xl bg-white px-8 py-10 shadow-sm ring-1 ring-slate-200 sm:px-10 sm:py-12">
         <div class="max-w-2xl">
             <div class="space-y-4">
-                <p class="text-sm font-medium uppercase tracking-[0.2em] text-slate-500">MISTAKE REVIEW</p>
+                <p class="eyebrow text-sm font-medium uppercase tracking-[0.2em] text-slate-500">MISTAKE REVIEW</p>
                 <h1 class="mt-3 text-3xl font-bold text-slate-900">错题列表</h1>
                 <p class="mt-3 text-slate-600">
                     按科目和标签快速筛选，点击任意错题卡片进入详情页。
@@ -14,7 +14,7 @@
         </div>
     </div>
 
-    <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+    <section class="filter-panel rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <form
             id="mistake-filters"
             action="/"
@@ -23,14 +23,14 @@
             hx-target="#mistake-list"
             hx-swap="outerHTML"
             hx-push-url="true"
-            class="grid gap-4 md:grid-cols-[1fr_1fr_auto]"
+            class="filter-form grid gap-4 md:grid-cols-[1fr_1fr_auto]"
         >
-            <label class="space-y-2">
+            <label class="filter-field space-y-2">
                 <span class="text-sm font-medium text-slate-700">按科目筛选</span>
                 <select
                     name="subject_id"
                     onchange="this.form.requestSubmit()"
-                    class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-slate-400"
+                    class="filter-control w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-slate-400"
                 >
                     <option value="">全部科目</option>
                     {% for subject in subjects %}
@@ -41,12 +41,12 @@
                 </select>
             </label>
 
-            <label class="space-y-2">
+            <label class="filter-field space-y-2">
                 <span class="text-sm font-medium text-slate-700">按标签筛选</span>
                 <select
                     name="tag_id"
                     onchange="this.form.requestSubmit()"
-                    class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-slate-400"
+                    class="filter-control w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-slate-400"
                 >
                     <option value="">全部标签</option>
                     {% for tag in tags %}
@@ -57,10 +57,10 @@
                 </select>
             </label>
 
-            <div class="flex items-end">
+            <div class="filter-action flex items-end">
                 <a
                     href="/"
-                    class="inline-flex min-h-12 w-full items-center justify-center rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                    class="secondary-button inline-flex min-h-12 w-full items-center justify-center rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
                 >
                     清空筛选
                 </a>
