@@ -1,6 +1,6 @@
 # Python cache
 __pycache__/
-*.py[cod]
+*.pyc
 
 # Virtual environments
 venv/
@@ -13,9 +13,15 @@ env/
 
 # Local databases and runtime data
 data/*.db
+!data/.gitkeep
 
 # User uploads
-uploads/
+uploads/*
+!uploads/.gitkeep
+
+# Preserve placeholder files under static
+!static/.gitkeep
+!static/**/.gitkeep
 
 # Tool caches
 .pytest_cache/
