@@ -5,12 +5,13 @@ from pathlib import Path
 from shutil import copyfileobj
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from app import crud
 from app.database import get_db
+from app.query_filters import get_optional_int_query
 from app.templating import BASE_DIR, templates
 
 
@@ -132,10 +133,10 @@ def _render_mistake_detail_page(
 @router.get("", response_class=HTMLResponse)
 def list_mistakes(
     request: Request,
-    subject_id: int | None = Query(default=None),
-    tag_id: int | None = Query(default=None),
     db: Session = Depends(get_db),
 ) -> HTMLResponse:
+    subject_id = get_optional_int_query(request, "subject_id")
+    tag_id = get_optional_int_query(request, "tag_id")
     return _render_mistake_list_page(
         request,
         db,

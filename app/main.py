@@ -2,13 +2,14 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, Query, Request
-from fastapi.responses import HTMLResponse
+from fastapi import Depends, FastAPI, Request
+from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 from app import crud
 from app.database import get_db, init_db
+from app.query_filters import get_optional_int_query
 from app.routes import mistakes, reviews, subjects, tags
 from app.templating import BASE_DIR, templates
 
@@ -36,10 +37,10 @@ app.include_router(reviews.router)
 @app.get("/", response_class=HTMLResponse)
 async def index(
     request: Request,
-    subject_id: int | None = Query(default=None),
-    tag_id: int | None = Query(default=None),
     db: Session = Depends(get_db),
 ) -> HTMLResponse:
+    subject_id = get_optional_int_query(request, "subject_id")
+    tag_id = get_optional_int_query(request, "tag_id")
     context = {
         "page_title": "错题列表",
         "mistakes": crud.list_mistakes(db, subject_id=subject_id, tag_id=tag_id),
@@ -75,3 +76,9 @@ async def upload_page(request: Request, db: Session = Depends(get_db)) -> HTMLRe
 @app.get("/health")
 async def health_check() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/hybridaction/{_:path}", include_in_schema=False)
+async def ignore_embedded_tracker_requests() -> Response:
+    # Some embedded browsers/extensions probe this path automatically.
+    return Response(status_code=204)

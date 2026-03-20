@@ -16,7 +16,7 @@
         <li class="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3">
             <div>
                 <p class="font-medium text-slate-900">{{ tag.name }}</p>
-                <p class="text-xs text-slate-500">{{ tag.created_at.strftime("%Y-%m-%d %H:%M") }}</p>
+                <p class="text-xs text-slate-500">{{ tag.created_at|local_datetime }}</p>
             </div>
             <button
                 type="button"

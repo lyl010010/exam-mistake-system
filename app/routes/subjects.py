@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app import crud
 from app.database import get_db
 from app.templating import templates
+from app.time_utils import serialize_local_time
 
 
 router = APIRouter(prefix="/subjects", tags=["subjects"])
@@ -28,7 +29,7 @@ def _serialize_subject(subject: Any) -> dict[str, Any]:
     return {
         "id": subject.id,
         "name": subject.name,
-        "created_at": subject.created_at.isoformat(sep=" ", timespec="seconds"),
+        "created_at": serialize_local_time(subject.created_at),
     }
 
 

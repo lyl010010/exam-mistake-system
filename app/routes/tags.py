@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app import crud
 from app.database import get_db
 from app.templating import templates
+from app.time_utils import serialize_local_time
 
 
 router = APIRouter(prefix="/tags", tags=["tags"])
@@ -63,7 +64,7 @@ def list_or_page_tags(request: Request, db: Session = Depends(get_db)) -> Any:
             {
                 "id": tag.id,
                 "name": tag.name,
-                "created_at": tag.created_at.isoformat(sep=" ", timespec="seconds"),
+                "created_at": serialize_local_time(tag.created_at),
             }
             for tag in tags
         ]
@@ -103,7 +104,7 @@ async def create_tag(request: Request, db: Session = Depends(get_db)) -> Any:
     return {
         "id": tag.id,
         "name": tag.name,
-        "created_at": tag.created_at.isoformat(sep=" ", timespec="seconds"),
+        "created_at": serialize_local_time(tag.created_at),
     }
 
 
