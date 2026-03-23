@@ -35,6 +35,32 @@
     <main class="mx-auto max-w-5xl px-6 py-10">
         {% block content %}{% endblock %}
     </main>
+    <div id="confirmModal" class="confirm-modal" aria-hidden="true">
+        <div class="confirm-modal__backdrop" data-confirm-close></div>
+        <div
+            class="confirm-modal__dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirmModalTitle"
+            aria-describedby="confirmModalDescription"
+        >
+            <div class="confirm-modal__content">
+                <p id="confirmModalEyebrow" class="confirm-modal__eyebrow">请确认操作</p>
+                <h2 id="confirmModalTitle" class="confirm-modal__title">确认继续吗？</h2>
+                <p id="confirmModalDescription" class="confirm-modal__description">
+                    此操作将在确认后执行。
+                </p>
+            </div>
+            <div class="confirm-modal__actions">
+                <button type="button" id="confirmModalCancel" class="confirm-modal__button confirm-modal__button--secondary">
+                    取消
+                </button>
+                <button type="button" id="confirmModalConfirm" class="confirm-modal__button confirm-modal__button--primary">
+                    确认
+                </button>
+            </div>
+        </div>
+    </div>
     <script src="/static/js/main.js"></script>
 </body>
 </html>

@@ -144,6 +144,45 @@ def create_mistake(
     return get_mistake(db, mistake.id) or mistake
 
 
+def update_mistake(
+    db: Session,
+    *,
+    mistake: models.Mistake,
+    subject_id: int | None,
+    note: str | None,
+    source: str | None,
+    tag_ids: Sequence[int],
+    image_paths: Sequence[str],
+) -> models.Mistake:
+    mistake.subject_id = subject_id
+    mistake.note = note
+    mistake.source = source
+
+    for mistake_tag in list(mistake.mistake_tags):
+        db.delete(mistake_tag)
+
+    unique_tag_ids = list(dict.fromkeys(tag_ids))
+    for tag_id in unique_tag_ids:
+        db.add(models.MistakeTag(mistake_id=mistake.id, tag_id=tag_id))
+
+    for image_path in image_paths:
+        db.add(models.MistakeImage(mistake_id=mistake.id, file_path=image_path))
+
+    db.commit()
+    db.refresh(mistake)
+    return get_mistake(db, mistake.id) or mistake
+
+
+def delete_mistake_image(db: Session, image: models.MistakeImage) -> None:
+    db.delete(image)
+    db.commit()
+
+
+def delete_mistake(db: Session, mistake: models.Mistake) -> None:
+    db.delete(mistake)
+    db.commit()
+
+
 def create_review(
     db: Session,
     *,

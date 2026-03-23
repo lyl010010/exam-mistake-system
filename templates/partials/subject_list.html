@@ -23,7 +23,11 @@
                 hx-delete="/subjects/{{ subject.id }}"
                 hx-target="#subject-list"
                 hx-swap="outerHTML"
-                hx-confirm="确定删除这个科目吗？"
+                data-confirm="true"
+                data-confirm-title="删除这个科目？"
+                data-confirm-description="删除后将无法恢复；如果还有关联数据，系统会按现有后端规则处理。"
+                data-confirm-confirm-text="删除科目"
+                data-confirm-variant="danger"
                 class="rounded-lg border border-rose-200 px-3 py-1.5 text-sm text-rose-600 transition hover:bg-rose-50"
             >
                 删除

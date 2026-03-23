@@ -30,7 +30,14 @@
                     required
                     class="block w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 file:mr-4 file:rounded-xl file:border-0 file:bg-slate-900 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white"
                 >
-                <p class="text-xs text-slate-500">必填，请至少选择一张图片。</p>
+                <p class="text-xs text-slate-500">必填，支持一次选择多张图片。Windows 下可按住 Ctrl 或 Shift 多选。</p>
+                <div
+                    id="selected-images-summary"
+                    class="hidden rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700"
+                >
+                    <p id="selected-images-count" class="font-medium text-slate-800"></p>
+                    <ul id="selected-images-list" class="mt-2 space-y-1 text-xs text-slate-500"></ul>
+                </div>
             </div>
 
             <div class="grid gap-6 sm:grid-cols-2">

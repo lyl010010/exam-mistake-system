@@ -1,3 +1,8 @@
+function updateBodyScrollState() {
+    var hasOpenModal = document.querySelector(".image-modal.is-open, .confirm-modal.is-open");
+    document.body.style.overflow = hasOpenModal ? "hidden" : "";
+}
+
 function openImageModal(src, alt) {
     var modal = document.getElementById("imageModal");
     var modalImage = document.getElementById("modalImage");
@@ -9,7 +14,7 @@ function openImageModal(src, alt) {
     modalImage.src = src;
     modalImage.alt = alt || "错题大图预览";
     modal.classList.add("is-open");
-    document.body.style.overflow = "hidden";
+    updateBodyScrollState();
 }
 
 function closeImageModal(event) {
@@ -26,14 +31,172 @@ function closeImageModal(event) {
 
     modal.classList.remove("is-open");
     modalImage.removeAttribute("src");
-    document.body.style.overflow = "";
+    updateBodyScrollState();
 }
 
-document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") {
-        closeImageModal();
+var confirmModalState = {
+    element: null,
+    title: null,
+    description: null,
+    confirmButton: null,
+    cancelButton: null,
+    activeTrigger: null,
+    previousFocus: null
+};
+
+function getConfirmModalConfig(trigger) {
+    var dataset = trigger.dataset || {};
+    return {
+        title: dataset.confirmTitle || "确认继续吗？",
+        description: dataset.confirmDescription || "此操作将在确认后执行。",
+        confirmText: dataset.confirmConfirmText || "确认",
+        cancelText: dataset.confirmCancelText || "取消",
+        variant: dataset.confirmVariant === "danger" ? "danger" : "primary"
+    };
+}
+
+function openConfirmModal(trigger) {
+    var modal = confirmModalState.element;
+    var title = confirmModalState.title;
+    var description = confirmModalState.description;
+    var confirmButton = confirmModalState.confirmButton;
+    var cancelButton = confirmModalState.cancelButton;
+    var config;
+
+    if (!modal || !title || !description || !confirmButton || !cancelButton || !trigger) {
+        return;
     }
-});
+
+    config = getConfirmModalConfig(trigger);
+    confirmModalState.activeTrigger = trigger;
+    confirmModalState.previousFocus = document.activeElement;
+
+    title.textContent = config.title;
+    description.textContent = config.description;
+    confirmButton.textContent = config.confirmText;
+    cancelButton.textContent = config.cancelText;
+    confirmButton.classList.toggle("confirm-modal__button--danger", config.variant === "danger");
+    confirmButton.classList.toggle("confirm-modal__button--primary", config.variant !== "danger");
+
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    updateBodyScrollState();
+    window.setTimeout(function () {
+        confirmButton.focus();
+    }, 0);
+}
+
+function closeConfirmModal() {
+    var modal = confirmModalState.element;
+
+    if (!modal) {
+        return;
+    }
+
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    updateBodyScrollState();
+
+    if (
+        confirmModalState.previousFocus &&
+        typeof confirmModalState.previousFocus.focus === "function" &&
+        document.contains(confirmModalState.previousFocus)
+    ) {
+        confirmModalState.previousFocus.focus();
+    }
+
+    confirmModalState.activeTrigger = null;
+    confirmModalState.previousFocus = null;
+}
+
+function shouldBypassConfirm(trigger) {
+    return !!(trigger && trigger.getAttribute("data-confirm-bypass") === "true");
+}
+
+function executeConfirmedAction(trigger) {
+    if (!trigger) {
+        return;
+    }
+
+    trigger.setAttribute("data-confirm-bypass", "true");
+
+    if (trigger.tagName === "FORM") {
+        if (typeof trigger.requestSubmit === "function") {
+            trigger.requestSubmit();
+        } else {
+            trigger.submit();
+        }
+        return;
+    }
+
+    trigger.click();
+}
+
+function interceptConfirmClick(event) {
+    var trigger = event.target.closest("[data-confirm]");
+
+    if (!trigger || trigger.tagName === "FORM") {
+        return;
+    }
+
+    if (shouldBypassConfirm(trigger)) {
+        trigger.removeAttribute("data-confirm-bypass");
+        return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    openConfirmModal(trigger);
+}
+
+function interceptConfirmSubmit(event) {
+    var form = event.target;
+
+    if (!form || form.tagName !== "FORM" || !form.hasAttribute("data-confirm")) {
+        return;
+    }
+
+    if (shouldBypassConfirm(form)) {
+        form.removeAttribute("data-confirm-bypass");
+        return;
+    }
+
+    event.preventDefault();
+    openConfirmModal(form);
+}
+
+function setupConfirmModal() {
+    confirmModalState.element = document.getElementById("confirmModal");
+    confirmModalState.title = document.getElementById("confirmModalTitle");
+    confirmModalState.description = document.getElementById("confirmModalDescription");
+    confirmModalState.confirmButton = document.getElementById("confirmModalConfirm");
+    confirmModalState.cancelButton = document.getElementById("confirmModalCancel");
+
+    if (!confirmModalState.element) {
+        return;
+    }
+
+    confirmModalState.element.addEventListener("click", function (event) {
+        if (event.target.hasAttribute("data-confirm-close")) {
+            closeConfirmModal();
+        }
+    });
+
+    if (confirmModalState.cancelButton) {
+        confirmModalState.cancelButton.addEventListener("click", closeConfirmModal);
+    }
+
+    if (confirmModalState.confirmButton) {
+        confirmModalState.confirmButton.addEventListener("click", function () {
+            var trigger = confirmModalState.activeTrigger;
+            closeConfirmModal();
+            executeConfirmedAction(trigger);
+        });
+    }
+
+    document.addEventListener("click", interceptConfirmClick, true);
+    document.addEventListener("submit", interceptConfirmSubmit, true);
+}
 
 function setQuickCreateMessage(messageElement, message, isError) {
     if (!messageElement) {
@@ -245,6 +408,96 @@ function setupUploadQuickCreate() {
     });
 }
 
+function setupUploadImageSummary() {
+    var input = document.getElementById("images");
+    var summary = document.getElementById("selected-images-summary");
+    var count = document.getElementById("selected-images-count");
+    var list = document.getElementById("selected-images-list");
+
+    if (!input || !summary || !count || !list) {
+        return;
+    }
+
+    function renderSelectedImages() {
+        var files = Array.prototype.slice.call(input.files || []);
+        list.innerHTML = "";
+
+        if (!files.length) {
+            summary.classList.add("hidden");
+            count.textContent = "";
+            return;
+        }
+
+        count.textContent = "已选择 " + files.length + " 张图片";
+        files.forEach(function (file) {
+            var item = document.createElement("li");
+            item.textContent = file.name;
+            list.appendChild(item);
+        });
+        summary.classList.remove("hidden");
+    }
+
+    input.addEventListener("change", renderSelectedImages);
+}
+
+function applyDetailImageLayout(layout) {
+    var grid = document.querySelector("[data-image-layout]");
+    var triggers = document.querySelectorAll("[data-image-layout-trigger]");
+
+    if (!grid || !triggers.length) {
+        return;
+    }
+
+    var nextLayout = layout === "stack" ? "stack" : "grid";
+    grid.setAttribute("data-image-layout", nextLayout);
+
+    triggers.forEach(function (trigger) {
+        var isActive = trigger.getAttribute("data-image-layout-trigger") === nextLayout;
+        trigger.classList.toggle("is-active", isActive);
+        trigger.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+
+    try {
+        window.localStorage.setItem("mistake-image-layout", nextLayout);
+    } catch (error) {
+        // Ignore storage failures and keep the current in-memory state.
+    }
+}
+
+function setDetailImageLayout(layout) {
+    applyDetailImageLayout(layout);
+}
+
+function setupDetailImageLayout() {
+    var grid = document.querySelector("[data-image-layout]");
+    if (!grid) {
+        return;
+    }
+
+    var initialLayout = "grid";
+    try {
+        initialLayout = window.localStorage.getItem("mistake-image-layout") || "grid";
+    } catch (error) {
+        initialLayout = "grid";
+    }
+    applyDetailImageLayout(initialLayout);
+
+    var triggers = document.querySelectorAll("[data-image-layout-trigger]");
+    triggers.forEach(function (trigger) {
+        try {
+            trigger.addEventListener("click", function () {
+                applyDetailImageLayout(trigger.getAttribute("data-image-layout-trigger"));
+            });
+        } catch (error) {
+            // Ignore binding errors for defensive compatibility.
+        }
+    });
+}
+
+if (typeof window !== "undefined") {
+    window.setDetailImageLayout = setDetailImageLayout;
+}
+
 function buildFilterUrl(form) {
     var url = new URL(form.action, window.location.origin);
     var formData = new FormData(form);
@@ -296,6 +549,20 @@ function setupMistakeFilters() {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+    setupConfirmModal();
     setupUploadQuickCreate();
+    setupUploadImageSummary();
+    setupDetailImageLayout();
     setupMistakeFilters();
+});
+
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+        if (confirmModalState.element && confirmModalState.element.classList.contains("is-open")) {
+            closeConfirmModal();
+            return;
+        }
+
+        closeImageModal();
+    }
 });
